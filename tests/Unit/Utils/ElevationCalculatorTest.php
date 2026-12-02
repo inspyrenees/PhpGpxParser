@@ -75,6 +75,29 @@ class ElevationCalculatorTest extends TestCase
         PhpGpxParser::$thresholdElevation = $originalThreshold;
     }
 
+    public function testThresholdKeepsSteadyClimbOfDensePoints(): void
+    {
+        $originalThreshold = PhpGpxParser::$thresholdElevation;
+        PhpGpxParser::$thresholdElevation = 10;
+
+        // 200 m up then 200 m down, 2 m between points: each step is under the threshold,
+        // but the climb is real and must still be counted.
+        $points = [];
+        for ($ele = 1000; $ele <= 1200; $ele += 2) {
+            $points[] = new TrackPoint(45.5, 6.5, (float) $ele);
+        }
+        for ($ele = 1198; $ele >= 1000; $ele -= 2) {
+            $points[] = new TrackPoint(45.5, 6.5, (float) $ele);
+        }
+
+        $this->calculator->calculate($points);
+
+        $this->assertEquals(200.0, $this->calculator->getGain());
+        $this->assertEquals(200.0, $this->calculator->getLoss());
+
+        PhpGpxParser::$thresholdElevation = $originalThreshold;
+    }
+
     public function testCalculateGainAndLoss(): void
     {
         // Modifier temporairement le seuil

@@ -34,10 +34,14 @@ class ElevationCalculator
             $this->max = max($this->max, $ele);
 
             $delta = $ele - $lastEle;
-            if ($delta >= PhpGpxParser::$thresholdElevation) {
+            if (abs($delta) < PhpGpxParser::$thresholdElevation) {
+                continue;
+            }
+
+            if ($delta > 0) {
                 $this->gain += $delta;
-            } elseif ($delta <= -PhpGpxParser::$thresholdElevation) {
-                $this->loss += abs($delta);
+            } else {
+                $this->loss -= $delta;
             }
 
             $lastEle = $ele;
